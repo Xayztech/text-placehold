@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Placeholder Image Text</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Fira+Code:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #060608;
+    --bg2: #0d0d12;
+    --bg3: #13131a;
+    --border: rgba(255,255,255,0.07);
+    --border-active: rgba(255,255,255,0.18);
+    --gold: #c9a84c;
+    --gold2: #f0d080;
+    --text: #e8e8f0;
+    --muted: rgba(232,232,240,0.4);
+    --accent: #7b61ff;
+    --accent2: #00d4ff;
+    --danger: #ff4d6d;
+    --success: #00ffa3;
+    --r: 12px;
+    --r2: 8px;
+    --transition: 0.22s cubic-bezier(.4,0,.2,1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* noise overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.6;
+  }
+
+  /* glow orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb-1 { width: 600px; height: 600px; background: rgba(123,97,255,0.12); top: -200px; right: -150px; }
+  .orb-2 { width: 500px; height: 500px; background: rgba(0,212,255,0.08); bottom: -150px; left: -100px; }
+  .orb-3 { width: 300px; height: 300px; background: rgba(201,168,76,0.07); top: 50%; left: 50%; transform: translate(-50%,-50%); }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    padding: 72px 0 48px;
+  }
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px;
+    border: 1px solid rgba(201,168,76,0.35);
+    border-radius: 99px;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    background: rgba(201,168,76,0.06);
+    margin-bottom: 28px;
+  }
+  .header-badge::before { content: '◆'; font-size: 8px; }
+
+  h1 {
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    background: linear-gradient(135deg, #fff 0%, var(--gold2) 50%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+  }
+  header p {
+    color: var(--muted);
+    font-size: 1.05rem;
+    max-width: 520px;
+    margin: 0 auto;
+    font-weight: 400;
+    line-height: 1.7;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 48px 0 36px;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .divider span {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 28px 28px 24px;
+    transition: border-color var(--transition);
+  }
+  .card:hover { border-color: var(--border-active); }
+
+  .card-title {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title::before {
+    content: '';
+    width: 3px; height: 14px;
+    background: var(--gold);
+    border-radius: 2px;
+    box-shadow: 0 0 8px var(--gold);
+  }
+
+  /* ── GRID INPUTS ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  @media(max-width:640px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  .field { display: flex; flex-direction: column; gap: 7px; }
+  .field label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  input[type=text], input[type=number], select, textarea {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    color: var(--text);
+    font-family: 'Fira Code', monospace;
+    font-size: 13px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color var(--transition), box-shadow var(--transition);
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: rgba(123,97,255,0.6);
+    box-shadow: 0 0 0 3px rgba(123,97,255,0.12);
+  }
+  textarea { resize: vertical; min-height: 80px; }
+  select option { background: #1a1a25; }
+
+  /* color picker wrap */
+  .color-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    padding: 6px 14px;
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+  .color-wrap:focus-within {
+    border-color: rgba(123,97,255,0.6);
+    box-shadow: 0 0 0 3px rgba(123,97,255,0.12);
+  }
+  .color-wrap input[type=color] {
+    width: 28px; height: 28px;
+    border: none; border-radius: 50%;
+    padding: 0; background: none;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .color-wrap input[type=text] {
+    background: none; border: none; padding: 4px 0;
+    box-shadow: none;
+    font-size: 13px;
+  }
+  .color-wrap:focus-within input[type=text] { box-shadow: none; }
+
+  /* toggles */
+  .toggle-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    font-size: 12px;
+    color: var(--muted);
+    transition: all var(--transition);
+    user-select: none;
+  }
+  .toggle input { display: none; }
+  .toggle .dot {
+    width: 30px; height: 16px;
+    background: var(--bg3);
+    border-radius: 99px;
+    position: relative;
+    transition: background var(--transition);
+    flex-shrink: 0;
+  }
+  .toggle .dot::after {
+    content: '';
+    position: absolute;
+    left: 2px; top: 2px;
+    width: 12px; height: 12px;
+    background: var(--muted);
+    border-radius: 50%;
+    transition: all var(--transition);
+  }
+  .toggle input:checked ~ .dot { background: var(--accent); }
+  .toggle input:checked ~ .dot::after { left: 16px; background: #fff; }
+  .toggle:has(input:checked) {
+    border-color: rgba(123,97,255,0.5);
+    color: var(--text);
+    background: rgba(123,97,255,0.08);
+  }
+
+  /* ── BUTTONS ── */
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: var(--r2);
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    border: none;
+    transition: all var(--transition);
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(123,97,255,0.3);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(123,97,255,0.45);
+  }
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    color: #060608;
+    box-shadow: 0 4px 20px rgba(201,168,76,0.25);
+  }
+  .btn-gold:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(201,168,76,0.4);
+  }
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .btn-ghost:hover {
+    border-color: var(--border-active);
+    color: var(--text);
+  }
+
+  /* ── PREVIEW ── */
+  #preview-section { margin-top: 32px; }
+  .preview-box {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    min-height: 200px;
+    position: relative;
+    overflow: hidden;
+  }
+  .preview-box::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-conic-gradient(rgba(255,255,255,0.02) 0% 25%, transparent 0% 50%) 0 0 / 20px 20px;
+    pointer-events: none;
+  }
+  #preview-img {
+    max-width: 100%;
+    max-height: 480px;
+    border-radius: 6px;
+    display: none;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.6);
+  }
+  .preview-placeholder {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 40px;
+    z-index: 1;
+    position: relative;
+  }
+  .preview-placeholder svg { margin-bottom: 12px; opacity: 0.3; }
+
+  /* ── URL BOX ── */
+  .url-box {
+    margin-top: 20px;
+  }
+  .url-label {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .url-display {
+    display: flex;
+    align-items: center;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    padding: 10px 14px;
+    gap: 10px;
+  }
+  .url-display code {
+    flex: 1;
+    font-family: 'Fira Code', monospace;
+    font-size: 12px;
+    color: var(--accent2);
+    word-break: break-all;
+  }
+  .copy-btn {
+    flex-shrink: 0;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    font-size: 11px;
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: all var(--transition);
+    font-family: 'Syne', sans-serif;
+  }
+  .copy-btn:hover { border-color: var(--border-active); color: var(--text); }
+  .copy-btn.copied { border-color: var(--success); color: var(--success); }
+
+  /* ── EXAMPLES ── */
+  .examples-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .example-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    overflow: hidden;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+  .example-card:hover {
+    border-color: var(--border-active);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  .example-card img {
+    width: 100%;
+    display: block;
+    aspect-ratio: 3/2;
+    object-fit: cover;
+  }
+  .example-card .ex-info {
+    padding: 10px 12px;
+  }
+  .example-card .ex-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+  .example-card .ex-url {
+    font-family: 'Fira Code', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    word-break: break-all;
+  }
+
+  /* ── API DOCS ── */
+  .api-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .api-table th, .api-table td {
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .api-table th {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .api-table td:first-child {
+    font-family: 'Fira Code', monospace;
+    color: var(--accent2);
+    font-size: 12px;
+  }
+  .api-table td:last-child { color: var(--muted); }
+  .api-table tr:last-child td { border-bottom: none; }
+
+  .code-block {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    padding: 20px;
+    font-family: 'Fira Code', monospace;
+    font-size: 12px;
+    color: var(--text);
+    overflow-x: auto;
+    line-height: 1.7;
+    margin-top: 12px;
+  }
+  .code-block .kw { color: var(--accent); }
+  .code-block .str { color: var(--success); }
+  .code-block .cm { color: var(--muted); }
+  .code-block .fn { color: var(--gold2); }
+  .code-block .num { color: var(--accent2); }
+
+  .tab-row {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 16px;
+    background: var(--bg3);
+    border-radius: var(--r2);
+    padding: 4px;
+    width: fit-content;
+  }
+  .tab {
+    padding: 7px 16px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all var(--transition);
+    border: none;
+    background: none;
+    font-family: 'Syne', sans-serif;
+  }
+  .tab.active { background: var(--accent); color: #fff; }
+
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 40px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+  }
+  footer a { color: var(--gold); text-decoration: none; }
+  footer a:hover { color: var(--gold2); }
+
+  /* spin animation */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading { display: inline-block; animation: spin 0.8s linear infinite; }
+
+  /* pulse badge */
+  .live-dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: var(--success);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--success);
+    margin-right: 4px;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+</style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-badge">◆ Open Source · Deploy Anywhere</div>
+    <h1>Placeholder<br>Image Text</h1>
+    <p>Generate custom placeholder images with text, colors, gradients, neon glow &amp; more — via URL or API.</p>
+  </header>
+
+  <!-- BUILDER CARD -->
+  <div class="divider"><span>Image Builder</span></div>
+
+  <div class="card">
+    <div class="card-title">Configure Image</div>
+
+    <!-- SIZE -->
+    <div class="grid-2" style="margin-bottom:16px">
+      <div class="field">
+        <label>Width (px)</label>
+        <input type="number" id="inp-w" value="600" min="1" max="4096"/>
+      </div>
+      <div class="field">
+        <label>Height (px)</label>
+        <input type="number" id="inp-h" value="400" min="1" max="4096"/>
+      </div>
+    </div>
+
+    <!-- TEXT -->
+    <div class="field" style="margin-bottom:16px">
+      <label>Text (use \n for new line)</label>
+      <textarea id="inp-text" placeholder="Hello World\nSecond line"></textarea>
+    </div>
+
+    <!-- COLORS -->
+    <div class="grid-2" style="margin-bottom:16px">
+      <div class="field">
+        <label>Background Color</label>
+        <div class="color-wrap">
+          <input type="color" id="pick-bg" value="#0a0a0a"/>
+          <input type="text" id="inp-bg" value="#0a0a0a" placeholder="#0a0a0a"/>
+        </div>
+      </div>
+      <div class="field">
+        <label>Text Color</label>
+        <div class="color-wrap">
+          <input type="color" id="pick-tc" value="#ffffff"/>
+          <input type="text" id="inp-tc" value="#ffffff" placeholder="#ffffff"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRADIENT -->
+    <div class="grid-3" style="margin-bottom:16px">
+      <div class="field">
+        <label>Gradient Color 2</label>
+        <div class="color-wrap">
+          <input type="color" id="pick-gc" value="#1a1a2e"/>
+          <input type="text" id="inp-gc" value="#1a1a2e" placeholder="#1a1a2e"/>
+        </div>
+      </div>
+      <div class="field">
+        <label>Gradient Direction</label>
+        <select id="inp-gdir">
+          <option value="horizontal">Horizontal</option>
+          <option value="diagonal">Diagonal</option>
+          <option value="radial">Radial</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Pattern</label>
+        <select id="inp-pattern">
+          <option value="">None</option>
+          <option value="dots">Dots</option>
+          <option value="grid">Grid</option>
+          <option value="diagonal">Diagonal Lines</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- NEON COLOR -->
+    <div class="grid-2" style="margin-bottom:16px">
+      <div class="field">
+        <label>Neon / Glow Color</label>
+        <div class="color-wrap">
+          <input type="color" id="pick-nc" value="#00d4ff"/>
+          <input type="text" id="inp-nc" value="#00d4ff" placeholder="#00d4ff"/>
+        </div>
+      </div>
+      <div class="field">
+        <label>Border Color</label>
+        <div class="color-wrap">
+          <input type="color" id="pick-bc" value="#ffffff"/>
+          <input type="text" id="inp-bc" value="#ffffff" placeholder="#ffffff"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- NUMERIC OPTIONS -->
+    <div class="grid-3" style="margin-bottom:20px">
+      <div class="field">
+        <label>Font Size (px, 0=auto)</label>
+        <input type="number" id="inp-fs" value="0" min="0" max="400"/>
+      </div>
+      <div class="field">
+        <label>Border Width (px)</label>
+        <input type="number" id="inp-bw" value="0" min="0" max="50"/>
+      </div>
+      <div class="field">
+        <label>Corner Radius (px)</label>
+        <input type="number" id="inp-r" value="0" min="0" max="400"/>
+      </div>
+    </div>
+
+    <!-- TOGGLES -->
+    <div style="margin-bottom:20px">
+      <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Options</div>
+      <div class="toggle-row">
+        <label class="toggle"><input type="checkbox" id="tog-neon"/><span class="dot"></span>Neon Glow</label>
+        <label class="toggle"><input type="checkbox" id="tog-gradient"/><span class="dot"></span>Gradient BG</label>
+        <label class="toggle"><input type="checkbox" id="tog-bold"/><span class="dot"></span>Bold</label>
+        <label class="toggle"><input type="checkbox" id="tog-italic"/><span class="dot"></span>Italic</label>
+        <label class="toggle"><input type="checkbox" id="tog-dim" checked/><span class="dot"></span>Show Dimensions</label>
+      </div>
+    </div>
+
+    <!-- WATERMARK -->
+    <div class="field" style="margin-bottom:24px">
+      <label>Watermark Text (optional)</label>
+      <input type="text" id="inp-watermark" placeholder="your-brand.com"/>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="generatePreview()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Generate Preview
+      </button>
+      <button class="btn btn-gold" onclick="downloadImage()" id="btn-dl" style="display:none">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download PNG
+      </button>
+      <button class="btn btn-ghost" onclick="resetAll()">Reset</button>
+    </div>
+  </div>
+
+  <!-- PREVIEW -->
+  <div id="preview-section">
+    <div class="divider"><span>Preview</span></div>
+    <div class="preview-box" id="preview-box">
+      <div class="preview-placeholder" id="preview-placeholder">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <p>Configure your image above<br/>and click <strong>Generate Preview</strong></p>
+      </div>
+      <img id="preview-img" alt="Preview"/>
+    </div>
+
+    <div class="url-box" id="url-box" style="display:none">
+      <div class="url-label"><span class="live-dot"></span>Generated URL</div>
+      <div class="url-display">
+        <code id="url-code"></code>
+        <button class="copy-btn" onclick="copyUrl(this)" data-target="url-code">Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAMPLES -->
+  <div class="divider"><span>Examples</span></div>
+  <div class="card">
+    <div class="card-title">Ready-Made Examples</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Click any example to load it into the builder</p>
+    <div class="examples-grid" id="examples-grid"></div>
+  </div>
+
+  <!-- API DOCS -->
+  <div class="divider"><span>API Documentation</span></div>
+  <div class="card">
+    <div class="card-title">API Reference</div>
+
+    <div class="tab-row">
+      <button class="tab active" onclick="switchTab('endpoints')">Endpoints</button>
+      <button class="tab" onclick="switchTab('params')">Parameters</button>
+      <button class="tab" onclick="switchTab('examples-code')">Code Examples</button>
+    </div>
+
+    <!-- ENDPOINTS -->
+    <div class="tab-pane active" id="tab-endpoints">
+      <div style="margin-bottom:20px">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Two ways to generate images:</div>
+        <div class="code-block">
+<span class="cm"># Method 1 — Direct size route</span>
+<span class="kw">GET</span> /:WIDTHxHEIGHT?<span class="str">params</span>
+
+<span class="cm"># Example</span>
+<span class="fn">https://xayz-text-img.vercel.app/</span><span class="num">600x400</span>?text=Hello+World&neon=<span class="kw">true</span>&bg=0a0a0a
+
+<span class="cm"># Method 2 — API route</span>
+<span class="kw">GET</span> /api/generate?size=<span class="num">600x400</span>&<span class="str">params</span>
+
+<span class="cm"># Method 3 — API Info (JSON)</span>
+<span class="kw">GET</span> /api/info</div>
+      </div>
+    </div>
+
+    <!-- PARAMS -->
+    <div class="tab-pane" id="tab-params">
+      <table class="api-table">
+        <thead><tr><th>Parameter</th><th>Description</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td>text</td><td>Text content. Use + or %20 for space, \n for newline</td><td>—</td></tr>
+          <tr><td>bg</td><td>Background color (hex or CSS color name)</td><td>0a0a0a</td></tr>
+          <tr><td>text-colour</td><td>Text color (also: text-color)</td><td>ffffff</td></tr>
+          <tr><td>neon</td><td>Enable neon glow effect</td><td>false</td></tr>
+          <tr><td>neon-color</td><td>Neon glow color override</td><td>text-colour</td></tr>
+          <tr><td>font-size</td><td>Font size in px (0 = auto)</td><td>auto</td></tr>
+          <tr><td>font</td><td>Font family name</td><td>Arial</td></tr>
+          <tr><td>bold</td><td>Bold text (true/false)</td><td>false</td></tr>
+          <tr><td>italic</td><td>Italic text (true/false)</td><td>false</td></tr>
+          <tr><td>border</td><td>Border width in px</td><td>0</td></tr>
+          <tr><td>border-color</td><td>Border color</td><td>ffffff</td></tr>
+          <tr><td>radius</td><td>Corner radius in px</td><td>0</td></tr>
+          <tr><td>gradient</td><td>Enable gradient background</td><td>false</td></tr>
+          <tr><td>gradient-color</td><td>Second gradient color (also: gc)</td><td>1a1a2e</td></tr>
+          <tr><td>gradient-dir</td><td>horizontal / diagonal / radial</td><td>horizontal</td></tr>
+          <tr><td>pattern</td><td>Overlay pattern: dots / grid / diagonal</td><td>—</td></tr>
+          <tr><td>opacity</td><td>Background opacity (0.0 – 1.0)</td><td>1</td></tr>
+          <tr><td>dimensions</td><td>Show size label (true/false)</td><td>true</td></tr>
+          <tr><td>watermark</td><td>Watermark text bottom-left</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- CODE EXAMPLES -->
+    <div class="tab-pane" id="tab-examples-code">
+      <div style="display:flex;flex-direction:column;gap:20px">
+
+        <div>
+          <div style="font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:8px">JavaScript / Fetch</div>
+          <div class="code-block">
+<span class="kw">const</span> url = <span class="str">`https://xayz-text-img.vercel.app/800x450?text=Hello+World&neon=true&bg=0a0a0a`</span>;
+
+<span class="cm">// Use directly as img src</span>
+<span class="kw">const</span> img = document.<span class="fn">createElement</span>(<span class="str">'img'</span>);
+img.src = url;
+document.body.<span class="fn">appendChild</span>(img);
+
+<span class="cm">// Or fetch as blob</span>
+<span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(url);
+<span class="kw">const</span> blob = <span class="kw">await</span> res.<span class="fn">blob</span>();
+<span class="kw">const</span> objectUrl = URL.<span class="fn">createObjectURL</span>(blob);</div>
+        </div>
+
+        <div>
+          <div style="font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:8px">HTML — Direct Embed</div>
+          <div class="code-block">
+<span class="kw">&lt;img</span> src=<span class="str">"https://xayz-text-img.vercel.app/400x300?text=Placeholder&bg=1a1a2e&text-colour=fff&gradient=true"</span>
+     alt=<span class="str">"placeholder"</span> <span class="kw">/&gt;</span></div>
+        </div>
+
+        <div>
+          <div style="font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:8px">Python — requests</div>
+          <div class="code-block">
+<span class="kw">import</span> requests
+
+url = <span class="str">"https://xayz-text-img.vercel.app/600x400"</span>
+params = {
+    <span class="str">"text"</span>: <span class="str">"Hello\\nWorld"</span>,
+    <span class="str">"bg"</span>: <span class="str">"0d0d12"</span>,
+    <span class="str">"text-colour"</span>: <span class="str">"ffffff"</span>,
+    <span class="str">"neon"</span>: <span class="str">"true"</span>,
+    <span class="str">"neon-color"</span>: <span class="str">"00d4ff"</span>,
+}
+
+r = requests.<span class="fn">get</span>(url, params=params)
+<span class="kw">with</span> <span class="fn">open</span>(<span class="str">"output.png"</span>, <span class="str">"wb"</span>) <span class="kw">as</span> f:
+    f.<span class="fn">write</span>(r.content)</div>
+        </div>
+
+        <div>
+          <div style="font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:8px">cURL</div>
+          <div class="code-block">
+curl <span class="str">"https://xayz-text-img.vercel.app/800x600?text=Sample+Image&neon=true&bg=0a0a0a&gradient=true"</span> \
+  -o <span class="str">output.png</span></div>
+        </div>
+
+        <div>
+          <div style="font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:8px">Markdown</div>
+          <div class="code-block">
+![placeholder](https://xayz-text-img.vercel.app/<span class="num">600x400</span>?text=My+Image&bg=<span class="num">0a0a0a</span>)</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- DEPLOY INSTRUCTIONS -->
+  <div class="divider"><span>Deploy</span></div>
+  <div class="card">
+    <div class="card-title">Deploy &amp; Host</div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px">
+
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:18px">
+        <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:10px">▲ Vercel</div>
+        <div class="code-block" style="font-size:11px">npm i -g vercel
+vercel login
+vercel --prod</div>
+        <p style="font-size:11px;color:var(--muted);margin-top:8px">Or connect your GitHub repo in Vercel dashboard. Auto-detects Node.js.</p>
+      </div>
+
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:18px">
+        <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:10px">🚀 Railway / Render</div>
+        <div class="code-block" style="font-size:11px">git push origin main
+<span class="cm"># Connect repo in dashboard
+# Set start command: node server.js</span></div>
+        <p style="font-size:11px;color:var(--muted);margin-top:8px">Supports canvas native module. Set environment variable PORT if needed.</p>
+      </div>
+
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:18px">
+        <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:10px">🐳 Docker / VPS</div>
+        <div class="code-block" style="font-size:11px">npm install
+node server.js
+<span class="cm"># Or with PM2:</span>
+pm2 start server.js</div>
+        <p style="font-size:11px;color:var(--muted);margin-top:8px">Requires system libs for canvas: <code style="font-size:10px">libcairo2-dev</code></p>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    <p style="margin-bottom:8px">Placeholder Image Text Generator — Open Source, Deploy Anywhere</p>
+    <p>Built with Node.js · Express · Canvas</p>
+  </footer>
+
+</div>
+
+<script>
+// ─── Color picker sync ───────────────────────────────────
+function syncColor(pickId, textId) {
+  const pick = document.getElementById(pickId);
+  const text = document.getElementById(textId);
+  pick.addEventListener('input', () => { text.value = pick.value; });
+  text.addEventListener('input', () => {
+    const v = text.value.trim();
+    if (/^#[0-9a-f]{6}$/i.test(v)) pick.value = v;
+  });
+}
+syncColor('pick-bg','inp-bg');
+syncColor('pick-tc','inp-tc');
+syncColor('pick-gc','inp-gc');
+syncColor('pick-nc','inp-nc');
+syncColor('pick-bc','inp-bc');
+
+// ─── Build URL ───────────────────────────────────────────
+function buildUrl(base) {
+  const w = parseInt(document.getElementById('inp-w').value) || 600;
+  const h = parseInt(document.getElementById('inp-h').value) || 400;
+  const rawText = document.getElementById('inp-text').value;
+  const text = rawText.replace(/ /g, '+').replace(/\n/g, '\\n');
+  const bg = document.getElementById('inp-bg').value.replace('#','');
+  const tc = document.getElementById('inp-tc').value.replace('#','');
+  const gc = document.getElementById('inp-gc').value.replace('#','');
+  const nc = document.getElementById('inp-nc').value.replace('#','');
+  const bc = document.getElementById('inp-bc').value.replace('#','');
+  const gdir = document.getElementById('inp-gdir').value;
+  const pattern = document.getElementById('inp-pattern').value;
+  const fs = parseInt(document.getElementById('inp-fs').value) || 0;
+  const bw = parseInt(document.getElementById('inp-bw').value) || 0;
+  const r = parseInt(document.getElementById('inp-r').value) || 0;
+  const neon = document.getElementById('tog-neon').checked;
+  const gradient = document.getElementById('tog-gradient').checked;
+  const bold = document.getElementById('tog-bold').checked;
+  const italic = document.getElementById('tog-italic').checked;
+  const dim = document.getElementById('tog-dim').checked;
+  const watermark = document.getElementById('inp-watermark').value;
+
+  const params = new URLSearchParams();
+  if (text) params.set('text', text);
+  params.set('bg', bg);
+  params.set('text-colour', tc);
+  if (neon) { params.set('neon', 'true'); params.set('neon-color', nc); }
+  if (gradient) { params.set('gradient', 'true'); params.set('gradient-color', gc); params.set('gradient-dir', gdir); }
+  if (pattern) params.set('pattern', pattern);
+  if (fs > 0) params.set('font-size', fs);
+  if (bw > 0) { params.set('border', bw); params.set('border-color', bc); }
+  if (r > 0) params.set('radius', r);
+  if (bold) params.set('bold', 'true');
+  if (italic) params.set('italic', 'true');
+  params.set('dimensions', dim ? 'true' : 'false');
+  if (watermark) params.set('watermark', watermark);
+
+  return `${base}/${w}x${h}?${params.toString()}`;
+}
+
+// ─── Generate Preview ────────────────────────────────────
+function generatePreview() {
+  const base = window.location.origin;
+  const url = buildUrl(base);
+
+  document.getElementById('preview-placeholder').style.display = 'none';
+  const img = document.getElementById('preview-img');
+  img.style.display = 'none';
+
+  const loadingEl = document.createElement('div');
+  loadingEl.id = 'loading-indicator';
+  loadingEl.style.cssText = 'color:var(--muted);font-size:13px;z-index:1;position:relative';
+  loadingEl.innerHTML = '<span class="loading">◆</span> Generating...';
+  document.getElementById('preview-box').appendChild(loadingEl);
+
+  const newImg = new Image();
+  newImg.onload = () => {
+    const li = document.getElementById('loading-indicator');
+    if (li) li.remove();
+    img.src = newImg.src;
+    img.style.display = 'block';
+    document.getElementById('btn-dl').style.display = 'flex';
+
+    document.getElementById('url-box').style.display = 'block';
+    document.getElementById('url-code').textContent = url;
+  };
+  newImg.onerror = () => {
+    const li = document.getElementById('loading-indicator');
+    if (li) li.remove();
+    document.getElementById('preview-placeholder').style.display = 'block';
+    document.getElementById('preview-placeholder').innerHTML = '<p style="color:var(--danger)">Failed to generate image. Is the server running?</p>';
+  };
+  newImg.src = url + '&_t=' + Date.now();
+}
+
+// ─── Download ────────────────────────────────────────────
+function downloadImage() {
+  const img = document.getElementById('preview-img');
+  if (!img.src) return;
+  const a = document.createElement('a');
+  const w = document.getElementById('inp-w').value;
+  const h = document.getElementById('inp-h').value;
+  a.href = img.src;
+  a.download = `placeholder-${w}x${h}.png`;
+  a.click();
+}
+
+// ─── Copy URL ────────────────────────────────────────────
+function copyUrl(btn) {
+  const code = document.getElementById(btn.dataset.target);
+  navigator.clipboard.writeText(code.textContent).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1800);
+  });
+}
+
+// ─── Reset ───────────────────────────────────────────────
+function resetAll() {
+  document.getElementById('inp-w').value = 600;
+  document.getElementById('inp-h').value = 400;
+  document.getElementById('inp-text').value = '';
+  document.getElementById('inp-bg').value = '#0a0a0a';
+  document.getElementById('pick-bg').value = '#0a0a0a';
+  document.getElementById('inp-tc').value = '#ffffff';
+  document.getElementById('pick-tc').value = '#ffffff';
+  document.getElementById('inp-gc').value = '#1a1a2e';
+  document.getElementById('pick-gc').value = '#1a1a2e';
+  document.getElementById('inp-nc').value = '#00d4ff';
+  document.getElementById('pick-nc').value = '#00d4ff';
+  document.getElementById('inp-bc').value = '#ffffff';
+  document.getElementById('pick-bc').value = '#ffffff';
+  document.getElementById('inp-fs').value = 0;
+  document.getElementById('inp-bw').value = 0;
+  document.getElementById('inp-r').value = 0;
+  document.getElementById('inp-watermark').value = '';
+  document.getElementById('tog-neon').checked = false;
+  document.getElementById('tog-gradient').checked = false;
+  document.getElementById('tog-bold').checked = false;
+  document.getElementById('tog-italic').checked = false;
+  document.getElementById('tog-dim').checked = true;
+  document.getElementById('inp-pattern').value = '';
+  document.getElementById('inp-gdir').value = 'horizontal';
+  document.getElementById('preview-img').style.display = 'none';
+  document.getElementById('preview-placeholder').style.display = 'block';
+  document.getElementById('preview-placeholder').innerHTML = `<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><p>Configure your image above<br/>and click <strong>Generate Preview</strong></p>`;
+  document.getElementById('url-box').style.display = 'none';
+  document.getElementById('btn-dl').style.display = 'none';
+}
+
+// ─── Tabs ────────────────────────────────────────────────
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ─── Examples ────────────────────────────────────────────
+const EXAMPLES = [
+  {
+    label: 'Basic Dark',
+    params: { w:600,h:400, text:'Hello World', bg:'#0a0a0a', tc:'#ffffff', neon:false, gradient:false }
+  },
+  {
+    label: 'Neon Glow',
+    params: { w:600,h:400, text:'NEON TEXT', bg:'#060608', tc:'#00d4ff', neon:true, nc:'#00d4ff', gradient:false }
+  },
+  {
+    label: 'Gradient + Dots',
+    params: { w:800,h:450, text:'Gradient\nImage', bg:'#1a0533', tc:'#ffffff', gradient:true, gc:'#0d1b3e', gdir:'diagonal', pattern:'dots' }
+  },
+  {
+    label: 'Gold Border',
+    params: { w:600,h:400, text:'Premium', bg:'#0a0a0a', tc:'#c9a84c', border:2, bc:'#c9a84c', radius:16 }
+  },
+  {
+    label: 'Pink Neon',
+    params: { w:600,h:400, text:'VIBE', bg:'#0d0010', tc:'#ff4dff', neon:true, nc:'#ff4dff', gradient:true, gc:'#200030' }
+  },
+  {
+    label: 'Matrix Grid',
+    params: { w:800,h:400, text:'SYSTEM\nONLINE', bg:'#001200', tc:'#00ff41', neon:true, nc:'#00ff41', pattern:'grid' }
+  },
+  {
+    label: 'Minimal White',
+    params: { w:600,h:400, text:'placeholder', bg:'#f5f5f5', tc:'#222222', neon:false, gradient:false }
+  },
+  {
+    label: 'Rounded Card',
+    params: { w:400,h:300, text:'Card Image', bg:'#1a1a2e', tc:'#ffffff', radius:24, border:1, bc:'rgba(255,255,255,0.1)', gradient:true, gc:'#16213e', gdir:'radial' }
+  },
+];
+
+function loadExamples() {
+  const grid = document.getElementById('examples-grid');
+  EXAMPLES.forEach(ex => {
+    const p = ex.params;
+    const size = `${p.w||600}x${p.h||400}`;
+    const params = new URLSearchParams();
+    if (p.text) params.set('text', p.text.replace(/ /g,'+').replace(/\n/g,'\\n'));
+    params.set('bg', (p.bg||'#0a0a0a').replace('#',''));
+    params.set('text-colour', (p.tc||'#fff').replace('#',''));
+    if (p.neon) { params.set('neon','true'); params.set('neon-color', (p.nc||p.tc).replace('#','')); }
+    if (p.gradient) { params.set('gradient','true'); params.set('gradient-color',(p.gc||'#1a1a2e').replace('#','')); params.set('gradient-dir',p.gdir||'horizontal'); }
+    if (p.pattern) params.set('pattern', p.pattern);
+    if (p.border) { params.set('border', p.border); params.set('border-color', (p.bc||'#fff').replace('#','')); }
+    if (p.radius) params.set('radius', p.radius);
+    const url = `${window.location.origin}/${size}?${params.toString()}`;
+
+    const card = document.createElement('div');
+    card.className = 'example-card';
+    card.innerHTML = `
+      <img src="${url}" alt="${ex.label}" loading="lazy"/>
+      <div class="ex-info">
+        <div class="ex-label">${ex.label}</div>
+        <div class="ex-url">/${size}?${params.toString().slice(0,60)}…</div>
+      </div>`;
+    card.addEventListener('click', () => applyExample(ex));
+    grid.appendChild(card);
+  });
+}
+
+function applyExample(ex) {
+  const p = ex.params;
+  if (p.w) document.getElementById('inp-w').value = p.w;
+  if (p.h) document.getElementById('inp-h').value = p.h;
+  if (p.text) document.getElementById('inp-text').value = p.text;
+  if (p.bg) { document.getElementById('inp-bg').value = p.bg; document.getElementById('pick-bg').value = p.bg; }
+  if (p.tc) { document.getElementById('inp-tc').value = p.tc; document.getElementById('pick-tc').value = p.tc.startsWith('#')?p.tc:'#ffffff'; }
+  if (p.nc) { document.getElementById('inp-nc').value = p.nc; document.getElementById('pick-nc').value = p.nc.startsWith('#')?p.nc:'#00d4ff'; }
+  if (p.gc) { document.getElementById('inp-gc').value = p.gc; document.getElementById('pick-gc').value = p.gc.startsWith('#')?p.gc:'#1a1a2e'; }
+  if (p.bc) { document.getElementById('inp-bc').value = p.bc; }
+  document.getElementById('tog-neon').checked = !!p.neon;
+  document.getElementById('tog-gradient').checked = !!p.gradient;
+  if (p.gdir) document.getElementById('inp-gdir').value = p.gdir;
+  if (p.pattern) document.getElementById('inp-pattern').value = p.pattern;
+  if (p.border) document.getElementById('inp-bw').value = p.border;
+  if (p.radius) document.getElementById('inp-r').value = p.radius;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  generatePreview();
+}
+
+loadExamples();
+</script>
+</body>
+</html>
